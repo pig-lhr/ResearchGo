@@ -25,12 +25,21 @@
 
 方法	路径	说明
 POST	/api/generate-topic	调用模型生成 3 个选题
+
 GET	/api/history	选题历史
+
 POST	/api/plans/generate	生成计划
+
 GET	/api/plans	计划列表
+
 GET	/api/plans/{plan_id}/tasks	计划下的任务
+
 PATCH	/api/tasks/{task_id}/status	更新任务状态
+
 POST	/api/literature/search	服务端检索 OpenAlex 并写入数据库
+
 GET	/api/papers	已保存的文献
+
 GET	/api/directions	研究方向
+
 GET	/health	健康检查
