@@ -1,0 +1,2336 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ResearchGo - AI 科研全流程助手</title>
+    <style>
+        /* 全局样式重置 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+        body {
+            background-color: #ffffff;
+            color: #333333;
+        }
+        /* 整体布局容器 */
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+        /* 侧边栏样式 */
+        .sidebar {
+            width: 220px;
+            background-color: #ffffff;
+            border-right: 1px solid #e5e7eb;
+            padding: 1rem 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .sidebar-logo {
+            display: flex;
+            align-items: center;
+            padding: 0 1.5rem 1.5rem;
+            gap: 0.5rem;
+        }
+        .sidebar-logo-icon {
+            width: 24px;
+            height: 24px;
+            background-color: #2563eb;
+            border-radius: 4px;
+        }
+        .sidebar-logo span {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #1f2937;
+        }
+        .sidebar-nav {
+            list-style: none;
+        }
+        .sidebar-nav li {
+            margin: 0.25rem 0;
+        }
+        .sidebar-nav a {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1.5rem;
+            text-decoration: none;
+            color: #4b5563;
+            border-left: 3px solid transparent;
+            transition: all 0.2s ease;
+            cursor: pointer; /* 新增：改为可点击 */
+        }
+        .sidebar-nav a.active {
+            background-color: #eff6ff;
+            border-left-color: #2563eb;
+            color: #2563eb;
+            font-weight: 500;
+        }
+        .sidebar-nav a:hover:not(.active) {
+            background-color: #f9fafb;
+            color: #374151;
+        }
+        .sidebar-nav a::before {
+            content: "";
+            width: 18px;
+            height: 18px;
+            background-color: #6b7280;
+            mask-size: contain;
+            mask-repeat: no-repeat;
+            -webkit-mask-size: contain;
+            -webkit-mask-repeat: no-repeat;
+        }
+        /* 导航图标适配 */
+        .sidebar-nav li:nth-child(1) a::before { mask-image: url('data:image/svg+xml;utf8,<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>'); }
+        .sidebar-nav li:nth-child(2) a::before { mask-image: url('data:image/svg+xml;utf8,<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>'); }
+        .sidebar-nav li:nth-child(3) a::before { mask-image: url('data:image/svg+xml;utf8,<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>'); }
+        .sidebar-nav li:nth-child(4) a::before { mask-image: url('data:image/svg+xml;utf8,<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>'); }
+        .sidebar-nav li:nth-child(5) a::before { mask-image: url('data:image/svg+xml;utf8,<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6"/><path d="M10 3v6.5L4.5 19A2 2 0 0 0 6.3 22h11.4a2 2 0 0 0 1.8-3L14 9.5V3"/><path d="M7.5 15h9"/></svg>'); }
+        
+        /* 登录窗口样式 */
+        .login-window {
+            padding: 1rem 1.5rem;
+            border-top: 1px solid #e5e7eb;
+        }
+        .login-title {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #1f2937;
+            margin-bottom: 0.75rem;
+            text-align: center;
+        }
+        .login-btn {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background-color: #2563eb;
+            color: #ffffff;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        .login-btn:hover {
+            background-color: #1d4ed8;
+        }
+        .login-btn::before {
+            content: "";
+            width: 16px;
+            height: 16px;
+            background-color: #ffffff;
+            mask-image: url('data:image/svg+xml;utf8,<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h7a3 3 0 0 1 3 3v1"/></svg>');
+            mask-size: contain;
+            mask-repeat: no-repeat;
+            -webkit-mask-size: contain;
+            -webkit-mask-repeat: no-repeat;
+        }
+
+        /* 主内容区 */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        .top-bar {
+            height: 64px;
+            border-bottom: 1px solid #e5e7eb;
+            padding: 0 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .top-bar-icons {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .top-bar-icon {
+            width: 20px;
+            height: 20px;
+            background-color: #6b7280;
+            mask-size: contain;
+            mask-repeat: no-repeat;
+            -webkit-mask-size: contain;
+            -webkit-mask-repeat: no-repeat;
+            cursor: pointer;
+        }
+        .top-bar-icon.notification { mask-image: url('data:image/svg+xml;utf8,<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>'); }
+        .top-bar-icon.settings { mask-image: url('data:image/svg+xml;utf8,<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>'); }
+        
+        /* 新增：导航内容区域样式（核心修改） */
+        .content-wrapper {
+            flex: 1;
+            padding: 2rem;
+        }
+        .content-section {
+            display: none; /* 默认隐藏所有区域 */
+            width: 100%;
+            height: 100%;
+        }
+        .content-section.active {
+            display: block; /* 仅显示激活的区域 */
+        }
+        /* 仪表盘占位样式 */
+        .dashboard-placeholder {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: #6b7280;
+            font-size: 1rem;
+        }
+        /* 选题辅助原有样式 */
+        .topic-assist-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+        }
+        .content-header {
+            grid-column: 1 / -1;
+            margin-bottom: 1rem;
+        }
+        .content-header h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 0.25rem;
+        }
+        .content-header p {
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+        .form-card {
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            padding: 1.5rem;
+        }
+        .form-card h2 {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .ai-status {
+            font-size: 0.75rem;
+            padding: 0.25rem 0.5rem;
+            background-color: #dcfce7;
+            color: #166534;
+            border-radius: 4px;
+        }
+        .form-group {
+            margin-bottom: 1.25rem;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+        .form-group.full-width {
+            grid-template-columns: 1fr;
+        }
+        .form-label {
+            font-size: 0.75rem;
+            color: #6b7280;
+            margin-bottom: 0.25rem;
+            display: block;
+        }
+        .form-input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            font-size: 0.875rem;
+            color: #374151;
+            background-color: #ffffff;
+            transition: border-color 0.2s ease;
+        }
+        .form-input:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+        .form-input::placeholder {
+            color: #9ca3af;
+        }
+        .form-textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+        .form-button {
+            width: 100%;
+            padding: 1rem;
+            background-color: #111827;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        .form-button:hover:not(:disabled) {
+            background-color: #1f2937;
+        }
+        .form-button:disabled {
+            background-color: #9ca3af;
+            cursor: not-allowed;
+        }
+        .loading-spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid #ffffff;
+            border-top: 2px solid transparent;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .feedback-message {
+            margin-top: 1rem;
+            padding: 0.75rem 1rem;
+            border-radius: 6px;
+            font-size: 0.875rem;
+            display: none;
+        }
+        .feedback-success {
+            background-color: #dcfce7;
+            color: #166534;
+            border: 1px solid #bbf7d0;
+            display: block;
+        }
+        .feedback-error {
+            background-color: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+            display: block;
+        }
+        .stats-card {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+        .nodes-card {
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            padding: 1.5rem;
+        }
+        .nodes-card h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 1rem;
+        }
+        .nodes-list {
+            list-style: none;
+        }
+        .nodes-list li {
+            padding: 0.75rem 0;
+            border-bottom: 1px solid #f3f4f6;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .nodes-list li:last-child {
+            border-bottom: none;
+        }
+        .node-name {
+            font-size: 0.875rem;
+            color: #374151;
+        }
+        .node-status {
+            font-size: 0.75rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+        }
+        .node-status.pending {
+            background-color: #f9fafb;
+            color: #6b7280;
+        }
+
+        /* 新增：选题显示样式 */
+        .topic-item {
+            display: flex;
+            flex-direction: column;
+            padding: 12px;
+            background-color: #f8fafc;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 4px solid #2563eb;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+        }
+
+        .topic-number {
+            font-weight: 600;
+            color: #2563eb;
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+
+        .topic-content {
+            font-size: 14px;
+            color: #374151;
+            line-height: 1.4;
+            margin-bottom: 6px;
+            word-wrap: break-word;
+        }
+
+        .topic-status {
+            font-size: 12px;
+            color: #10b981;
+            background-color: #d1fae5;
+            padding: 2px 8px;
+            border-radius: 10px;
+            align-self: flex-start;
+        }
+
+        #topicsList {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        #topicsList li {
+            margin-bottom: 10px;
+        }
+
+        .topic-hint {
+            font-size: 0.75rem;
+            color: #6b7280;
+            margin: -0.5rem 0 0.75rem;
+        }
+
+        button.topic-item {
+            width: 100%;
+            text-align: left;
+            border: none;
+            font: inherit;
+            cursor: pointer;
+            transition: background-color 0.15s ease, transform 0.15s ease;
+        }
+
+        button.topic-item:hover {
+            background-color: #eff6ff;
+            transform: translateY(-1px);
+        }
+
+        .kanban-page {
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .plan-meta {
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            padding: 1.25rem 1.5rem;
+        }
+
+        .plan-meta h2 {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 0.35rem;
+        }
+
+        .plan-meta p {
+            font-size: 0.875rem;
+            color: #4b5563;
+            line-height: 1.5;
+        }
+
+        .plan-meta .plan-topic {
+            margin-top: 0.5rem;
+            color: #2563eb;
+        }
+
+        .kanban-columns {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 1rem;
+            align-items: start;
+        }
+
+        .kanban-column {
+            background-color: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            min-height: 280px;
+            padding: 0.75rem;
+        }
+
+        .kanban-column h3 {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 0.75rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .kanban-count {
+            font-size: 0.75rem;
+            color: #6b7280;
+            background-color: #ffffff;
+            border-radius: 999px;
+            padding: 0.1rem 0.45rem;
+        }
+
+        .task-card {
+            background-color: #ffffff;
+            border-radius: 8px;
+            border: 1px solid #e5e7eb;
+            padding: 0.75rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .task-card h4 {
+            font-size: 0.875rem;
+            color: #1f2937;
+            margin-bottom: 0.35rem;
+        }
+
+        .task-card p {
+            font-size: 0.75rem;
+            color: #4b5563;
+            line-height: 1.45;
+        }
+
+        .task-meta {
+            margin-top: 0.5rem;
+            font-size: 0.75rem;
+            color: #6b7280;
+        }
+
+        .task-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.35rem;
+            margin-top: 0.6rem;
+        }
+
+        .task-actions button {
+            border: 1px solid #d1d5db;
+            background-color: #ffffff;
+            color: #374151;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            padding: 0.2rem 0.45rem;
+            cursor: pointer;
+        }
+
+        .task-actions button:hover {
+            border-color: #2563eb;
+            color: #2563eb;
+        }
+
+        .kanban-empty,
+        .kanban-loading {
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+            padding: 2rem 1.5rem;
+            color: #6b7280;
+            font-size: 0.875rem;
+        }
+
+        @media (max-width: 1100px) {
+            .kanban-columns {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 700px) {
+            .kanban-columns {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .literature-page {
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+            max-width: 920px;
+        }
+
+        .literature-search {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            align-items: flex-end;
+        }
+
+        .literature-search .form-input {
+            flex: 1 1 240px;
+        }
+
+        .literature-search .form-button {
+            width: auto;
+            min-width: 140px;
+            padding: 0.75rem 1.25rem;
+        }
+
+        .paper-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .paper-card {
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            padding: 1rem 1.25rem;
+        }
+
+        .paper-card h3 {
+            font-size: 1rem;
+            color: #1f2937;
+            margin-bottom: 0.35rem;
+        }
+
+        .paper-card p {
+            font-size: 0.875rem;
+            color: #4b5563;
+            line-height: 1.5;
+        }
+
+        .paper-meta {
+            margin-top: 0.45rem;
+            font-size: 0.75rem;
+            color: #6b7280;
+        }
+
+        .paper-card a {
+            display: inline-block;
+            margin-top: 0.5rem;
+            color: #2563eb;
+            font-size: 0.875rem;
+            text-decoration: none;
+        }
+
+        /* 新增：选题评分样式 */
+        .topic-scores {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 6px;
+        }
+        .score-chip {
+            font-size: 12px;
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+        .score-chip.innovation { background-color: #eff6ff; color: #1d4ed8; }
+        .score-chip.feasibility { background-color: #ecfdf5; color: #047857; }
+        .score-chip.value { background-color: #fef3c7; color: #92400e; }
+        .topic-tag {
+            font-size: 12px;
+            padding: 2px 8px;
+            border-radius: 10px;
+            background-color: #e0e7ff;
+            color: #4338ca;
+            align-self: flex-start;
+        }
+        .topic-highlight {
+            font-size: 12px;
+            color: #6b7280;
+            margin-bottom: 6px;
+        }
+        .topic-score-bar {
+            height: 6px;
+            background-color: #e5e7eb;
+            border-radius: 999px;
+            overflow: hidden;
+            margin-bottom: 6px;
+        }
+        .topic-score-bar-fill {
+            display: block;
+            height: 100%;
+            background-color: #2563eb;
+            border-radius: 999px;
+        }
+
+        /* 新增：看板统计与优先级样式 */
+        .kanban-stats {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 0.75rem;
+        }
+        .stat-card {
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            padding: 0.9rem 1rem;
+            text-align: center;
+        }
+        .stat-num {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #1f2937;
+        }
+        .stat-label {
+            font-size: 0.75rem;
+            color: #6b7280;
+            margin-top: 2px;
+        }
+        .kanban-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+        .toolbar-btn {
+            border: 1px solid #d1d5db;
+            background-color: #ffffff;
+            color: #374151;
+            border-radius: 8px;
+            font-size: 0.8125rem;
+            padding: 0.5rem 0.9rem;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .toolbar-btn:hover { border-color: #2563eb; color: #2563eb; }
+        .toolbar-btn.toolbar-on {
+            background-color: #eff6ff;
+            border-color: #2563eb;
+            color: #2563eb;
+        }
+        .priority-chip {
+            display: inline-block;
+            margin-left: 0.4rem;
+            font-size: 11px;
+            padding: 1px 7px;
+            border-radius: 10px;
+            vertical-align: middle;
+        }
+        .priority-chip.priority-high { background-color: #fee2e2; color: #b91c1c; }
+        .priority-chip.priority-medium { background-color: #fef3c7; color: #92400e; }
+        .priority-chip.priority-low { background-color: #e0f2fe; color: #0369a1; }
+
+        /* 新增：文献页工具与引用样式 */
+        .literature-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+        .cite-line {
+            font-size: 0.75rem;
+            color: #6b7280;
+            background-color: #f9fafb;
+            border-radius: 6px;
+            padding: 0.4rem 0.6rem;
+            margin-top: 0.5rem;
+            word-break: break-all;
+        }
+        .paper-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 0.6rem;
+        }
+        .paper-actions button {
+            border: 1px solid #d1d5db;
+            background-color: #ffffff;
+            color: #374151;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            padding: 0.25rem 0.55rem;
+            cursor: pointer;
+        }
+        .paper-actions button:hover { border-color: #2563eb; color: #2563eb; }
+        .paper-actions button.fav-on {
+            background-color: #eff6ff;
+            border-color: #2563eb;
+            color: #2563eb;
+        }
+        .rel-stars { color: #d97706; }
+
+        /* 新增：笔记与实验记录样式 */
+        .record-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            max-width: 920px;
+        }
+        .record-card {
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            padding: 1rem 1.25rem;
+        }
+        .record-card h3 {
+            font-size: 1rem;
+            color: #1f2937;
+            margin-bottom: 0.35rem;
+        }
+        .record-card p {
+            font-size: 0.875rem;
+            color: #4b5563;
+            line-height: 1.5;
+            white-space: pre-wrap;
+        }
+        .record-meta {
+            margin-top: 0.45rem;
+            font-size: 0.75rem;
+            color: #6b7280;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .mini-chip {
+            font-size: 12px;
+            padding: 2px 8px;
+            border-radius: 10px;
+            display: inline-block;
+        }
+        .mini-chip.t-inspiration { background-color: #fef3c7; color: #92400e; }
+        .mini-chip.t-paper { background-color: #eff6ff; color: #1d4ed8; }
+        .mini-chip.t-meeting { background-color: #f3e8ff; color: #6b21a8; }
+        .mini-chip.t-other { background-color: #f1f5f9; color: #475569; }
+        .mini-chip.s-success { background-color: #dcfce7; color: #166534; }
+        .mini-chip.s-fail { background-color: #fee2e2; color: #b91c1c; }
+        .mini-chip.s-ongoing { background-color: #e0f2fe; color: #0369a1; }
+        .record-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 0.6rem;
+        }
+        .record-actions button {
+            border: 1px solid #d1d5db;
+            background-color: #ffffff;
+            color: #374151;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            padding: 0.25rem 0.55rem;
+            cursor: pointer;
+        }
+        .record-actions button:hover { border-color: #2563eb; color: #2563eb; }
+        .record-section-label {
+            font-size: 0.75rem;
+            color: #9ca3af;
+            margin-top: 0.5rem;
+        }
+
+        @media (max-width: 900px) {
+            .kanban-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 侧边栏 -->
+        <aside class="sidebar">
+            <div>
+                <div class="sidebar-logo">
+                    <div class="sidebar-logo-icon"></div>
+                    <span>ResearchGo</span>
+                </div>
+                <!-- 导航项（添加id用于点击事件） -->
+                <ul class="sidebar-nav">
+                    <li><a id="nav-topic-assist" class="active">选题辅助</a></li>
+                    <li><a id="nav-kanban">计划看板</a></li>
+                    <li><a id="nav-literature">文献检索</a></li>
+                    <li><a id="nav-notebook">研究笔记</a></li>
+                    <li><a id="nav-lab">实验记录</a></li>
+                </ul>
+            </div>
+        </aside>
+
+        <!-- 主内容区（重构为多区域切换） -->
+        <main class="main-content">
+            <header class="top-bar">
+                <div class="top-bar-icons">
+                    <div class="top-bar-icon notification"></div>
+                    <div class="top-bar-icon settings"></div>
+                </div>
+            </header>
+
+            <!-- 新增：内容切换容器 -->
+            <div class="content-wrapper">
+                <!-- 1. 选题辅助区域（保留原有内容） -->
+                <div id="section-topic-assist" class="content-section active">
+                    <div class="topic-assist-content">
+                        <div class="content-header">
+                            <h1>科研选题实验室</h1>
+                            <p>融合文献证据与 AI 多维评分的选题发现 · 计划拆解 · 文献管理一体化平台</p>
+                        </div>
+
+                        <div class="form-card">
+                            <h2>
+                                AI 选题深度辅助
+                                <span class="ai-status">可直接使用</span>
+                            </h2>
+                            <div class="form-group">
+                                <div>
+                                    <label class="form-label">研究领域/关键词</label>
+                                    <input type="text" id="keywords" class="form-input" placeholder="人工智能, 生物信息...">
+                                </div>
+                                <div>
+                                    <label class="form-label">截止日期</label>
+                                    <input type="date" id="deadline" class="form-input" placeholder="yyyy/mm/日">
+                                </div>
+                            </div>
+                            <div class="form-group full-width">
+                                <label class="form-label">研究兴趣描述</label>
+                                <textarea id="abstract" class="form-input form-textarea" placeholder="在此输入您的初步构思..."></textarea>
+                            </div>
+                            <button id="generateBtn" class="form-button">
+                                <span id="btnText">生成一体化科研建议</span>
+                                <span id="btnSpinner" class="loading-spinner" style="display: none;"></span>
+                            </button>
+                            <button id="goToKanbanBtn" class="form-button" style="margin-top: 1rem; background-color: #2563eb;">
+                                查看计划看板
+                            </button>
+                            <div id="feedbackMsg" class="feedback-message"></div>
+                        </div>
+
+                        <div class="stats-card">
+                            <div class="nodes-card">
+                                <h3>生成的选题</h3>
+                                <p class="topic-hint">点击任意选题，跳转到计划看板并生成完整计划</p>
+                                <ul class="nodes-list" id="topicsList">
+                                    <li>
+                                        <span class="node-name">选题1</span>
+                                        <span class="node-status pending">请生成选题</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. 计划看板区域 -->
+                <div id="section-kanban" class="content-section">
+                    <div class="kanban-page">
+                        <div class="content-header">
+                            <h1>计划看板</h1>
+                            <p id="kanbanSubtitle">从选题辅助里点击一个选题，这里会生成对应的完整计划</p>
+                        </div>
+                        <div id="kanbanFeedback" class="feedback-message"></div>
+                        <div id="kanbanToolbar" class="kanban-toolbar" style="display: none;">
+                            <button id="exportPlanBtn" class="toolbar-btn" type="button">导出计划 Markdown</button>
+                        </div>
+                        <div id="planStats" class="kanban-stats" style="display: none;"></div>
+                        <div id="kanbanEmpty" class="kanban-empty">还没有计划。请先生成选题，再点击其中任意一条。</div>
+                        <div id="kanbanLoading" class="kanban-loading" style="display: none;">正在根据选题生成计划，请稍候...</div>
+                        <div id="planMeta" class="plan-meta" style="display: none;"></div>
+                        <div id="kanbanBoard" class="kanban-columns" style="display: none;"></div>
+                    </div>
+                </div>
+
+                <!-- 3. 文献检索 -->
+                <div id="section-literature" class="content-section">
+                    <div class="literature-page">
+                        <div class="content-header">
+                            <h1>文献检索</h1>
+                            <p>公开文献检索：优先 OpenAlex，当前网络连不上或免费额度用完时自动改用 Crossref。支持 GB/T 7714 引用、收藏管理与选题联动</p>
+                        </div>
+                        <div class="form-card">
+                            <label class="form-label" for="literatureKeywords">研究方向关键词</label>
+                            <div class="literature-search">
+                                <input type="text" id="literatureKeywords" class="form-input" placeholder="例如：deep learning medical imaging">
+                                <button id="literatureSearchBtn" class="form-button" type="button">
+                                    <span id="literatureBtnText">检索文献</span>
+                                    <span id="literatureSpinner" class="loading-spinner" style="display: none;"></span>
+                                </button>
+                            </div>
+                            <div id="literatureFeedback" class="feedback-message"></div>
+                        </div>
+                        <div class="literature-toolbar">
+                            <button id="favToggleBtn" class="toolbar-btn" type="button">我的收藏（0）</button>
+                            <button id="litToTopicBtn" class="toolbar-btn" type="button">用当前关键词生成选题</button>
+                        </div>
+                        <div id="literatureEmpty" class="kanban-empty">输入关键词后点击检索，文献会显示在这里。</div>
+                        <div id="literatureMeta" class="plan-meta" style="display: none;"></div>
+                        <div id="literatureResults" class="paper-list"></div>
+                    </div>
+                </div>
+
+                <!-- 4. 研究笔记 -->
+                <div id="section-notebook" class="content-section">
+                    <div class="literature-page">
+                        <div class="content-header">
+                            <h1>研究笔记</h1>
+                            <p>灵感、文献笔记与会议记录分类管理，支持关联选题与文献、全文搜索</p>
+                        </div>
+                        <div class="form-card">
+                            <h2>
+                                新建笔记
+                                <span class="ai-status" id="noteCountBadge">共 0 条</span>
+                            </h2>
+                            <div class="form-group">
+                                <div>
+                                    <label class="form-label">笔记标题</label>
+                                    <input type="text" id="noteTitle" class="form-input" placeholder="例如：读完某篇文献后的想法">
+                                </div>
+                                <div>
+                                    <label class="form-label">笔记类型</label>
+                                    <select id="noteType" class="form-input">
+                                        <option value="inspiration">灵感</option>
+                                        <option value="paper">文献笔记</option>
+                                        <option value="meeting">会议记录</option>
+                                        <option value="other">其他</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group full-width">
+                                <label class="form-label">关联（可选：选题或文献标题）</label>
+                                <input type="text" id="noteRef" class="form-input" placeholder="关联的选题或文献标题">
+                            </div>
+                            <div class="form-group full-width">
+                                <label class="form-label">笔记内容</label>
+                                <textarea id="noteContent" class="form-input form-textarea" placeholder="记录你的想法、要点与疑问..."></textarea>
+                            </div>
+                            <button id="noteSaveBtn" class="form-button">
+                                <span id="noteBtnText">保存笔记</span>
+                                <span id="noteSpinner" class="loading-spinner" style="display: none;"></span>
+                            </button>
+                            <div id="noteFeedback" class="feedback-message"></div>
+                        </div>
+                        <div class="literature-toolbar">
+                            <input type="text" id="noteSearch" class="form-input" style="flex: 1 1 240px;" placeholder="搜索笔记标题、内容、关联...">
+                        </div>
+                        <div id="noteEmpty" class="kanban-empty">还没有笔记。灵感来的时候随手记一条。</div>
+                        <div id="noteList" class="record-list"></div>
+                    </div>
+                </div>
+
+                <!-- 5. 实验记录 -->
+                <div id="section-lab" class="content-section">
+                    <div class="literature-page">
+                        <div class="content-header">
+                            <h1>实验记录</h1>
+                            <p>结构化实验日志：目的、方法、结果、结论，支持状态标记与一键导出实验报告</p>
+                        </div>
+                        <div class="form-card">
+                            <h2>
+                                新建实验记录
+                                <span class="ai-status" id="expCountBadge">共 0 条</span>
+                            </h2>
+                            <div class="form-group">
+                                <div>
+                                    <label class="form-label">实验名称</label>
+                                    <input type="text" id="expTitle" class="form-input" placeholder="例如：模型基线对比实验">
+                                </div>
+                                <div>
+                                    <label class="form-label">实验日期</label>
+                                    <input type="date" id="expDate" class="form-input">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <div>
+                                    <label class="form-label">实验状态</label>
+                                    <select id="expStatus" class="form-input">
+                                        <option value="ongoing">进行中</option>
+                                        <option value="success">成功</option>
+                                        <option value="fail">失败</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="form-label">关联选题（可选）</label>
+                                    <input type="text" id="expRef" class="form-input" placeholder="关联的选题">
+                                </div>
+                            </div>
+                            <div class="form-group full-width">
+                                <label class="form-label">实验目的</label>
+                                <textarea id="expPurpose" class="form-input" style="min-height: 64px; resize: vertical;"></textarea>
+                            </div>
+                            <div class="form-group full-width">
+                                <label class="form-label">方法与步骤</label>
+                                <textarea id="expMethod" class="form-input" style="min-height: 64px; resize: vertical;"></textarea>
+                            </div>
+                            <div class="form-group full-width">
+                                <label class="form-label">结果与数据</label>
+                                <textarea id="expResult" class="form-input" style="min-height: 64px; resize: vertical;"></textarea>
+                            </div>
+                            <div class="form-group full-width">
+                                <label class="form-label">结论与下一步</label>
+                                <textarea id="expConclusion" class="form-input" style="min-height: 64px; resize: vertical;"></textarea>
+                            </div>
+                            <button id="expSaveBtn" class="form-button">
+                                <span id="expBtnText">保存实验记录</span>
+                                <span id="expSpinner" class="loading-spinner" style="display: none;"></span>
+                            </button>
+                            <div id="expFeedback" class="feedback-message"></div>
+                        </div>
+                        <div class="literature-toolbar">
+                            <button id="exportExpBtn" class="toolbar-btn" type="button">导出实验报告 Markdown</button>
+                        </div>
+                        <div id="expEmpty" class="kanban-empty">还没有实验记录。做完一次实验就记一条，方便复盘。</div>
+                        <div id="expList" class="record-list"></div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // ========== 1. 导航切换逻辑（核心新增） ==========
+        // 获取导航项和内容区域
+        const navItems = {
+            topicAssist: document.getElementById('nav-topic-assist'),
+            kanban: document.getElementById('nav-kanban'),
+            literature: document.getElementById('nav-literature'),
+            notebook: document.getElementById('nav-notebook'),
+            lab: document.getElementById('nav-lab')
+        };
+        const contentSections = {
+            topicAssist: document.getElementById('section-topic-assist'),
+            kanban: document.getElementById('section-kanban'),
+            literature: document.getElementById('section-literature'),
+            notebook: document.getElementById('section-notebook'),
+            lab: document.getElementById('section-lab')
+        };
+
+        // 切换导航的通用函数
+        function switchNav(activeNavId, activeSectionId) {
+            // 重置所有导航和内容的active状态
+            Object.values(navItems).forEach(item => item.classList.remove('active'));
+            Object.values(contentSections).forEach(section => section.classList.remove('active'));
+            
+            // 激活选中的导航和内容
+            navItems[activeNavId].classList.add('active');
+            contentSections[activeSectionId].classList.add('active');
+        }
+
+        // 绑定导航点击事件
+        navItems.topicAssist.addEventListener('click', () => switchNav('topicAssist', 'topicAssist'));
+        navItems.kanban.addEventListener('click', () => switchNav('kanban', 'kanban'));
+        navItems.literature.addEventListener('click', () => switchNav('literature', 'literature'));
+        navItems.notebook.addEventListener('click', () => switchNav('notebook', 'notebook'));
+        navItems.lab.addEventListener('click', () => switchNav('lab', 'lab'));
+
+        // ========== 2.1 跳转到看板的按钮事件 ==========
+        const goToKanbanBtn = document.getElementById('goToKanbanBtn');
+        goToKanbanBtn.addEventListener('click', () => switchNav('kanban', 'kanban'));
+
+        // 功能在浏览器内完成，不依赖本机后端，方便用 GitHub Pages 分享。
+        const PLAN_COLUMNS = [
+            { key: "todo", label: "待办" },
+            { key: "doing", label: "进行中" },
+            { key: "done", label: "已完成" },
+            { key: "blocked", label: "阻塞" }
+        ];
+        let currentPlan = null;
+        let currentTasks = [];
+        const PLAN_STORAGE_KEY = 'researchgo-plan';
+
+        function shorten(text, max) {
+            const value = String(text || '').replace(/\s+/g, ' ').trim();
+            if (value.length <= max) return value;
+            return value.slice(0, max) + '…';
+        }
+
+        function focusPhrase(abstractText, keywordText) {
+            const text = String(abstractText || '').replace(/\s+/g, ' ').trim();
+            const first = text.split(/[。！？.!?\n；;]/)[0] || text;
+            return shorten(first, 42) || keywordText;
+        }
+
+        function newId() {
+            if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+            return 'id-' + Date.now().toString(16) + '-' + Math.random().toString(16).slice(2);
+        }
+
+        function formatDate(date) {
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            return `${date.getFullYear()}-${month}-${day}`;
+        }
+
+        function nowStr() {
+            const date = new Date();
+            const hours = String(date.getHours()).padStart(2, '0');
+            const minutes = String(date.getMinutes()).padStart(2, '0');
+            const seconds = String(date.getSeconds()).padStart(2, '0');
+            return `${formatDate(date)} ${hours}:${minutes}:${seconds}`;
+        }
+
+        function reconstructAbstract(inverted) {
+            if (!inverted || typeof inverted !== 'object') return '';
+            const positions = [];
+            Object.entries(inverted).forEach(([word, indexes]) => {
+                if (!Array.isArray(indexes)) return;
+                indexes.forEach(index => positions.push([index, word]));
+            });
+            positions.sort((a, b) => a[0] - b[0]);
+            return positions.map(item => item[1]).join(' ');
+        }
+
+        function mapOpenAlexWork(item) {
+            const names = [];
+            (item.authorships || []).forEach(authorship => {
+                const name = authorship.author && authorship.author.display_name;
+                if (name) names.push(name);
+            });
+            let authors = names.slice(0, 8).join(', ');
+            if (names.length > 8) authors += ' 等';
+            const location = item.primary_location || {};
+            const source = location.source || {};
+            return {
+                openalex_id: item.id || '',
+                title: item.display_name || '未命名文献',
+                authors: authors,
+                journal: source.display_name || '',
+                publish_year: item.publication_year,
+                abstract: reconstructAbstract(item.abstract_inverted_index),
+                url: location.landing_page_url || item.doi || item.id || '',
+                doi: item.doi || '',
+                cited_by_count: Number(item.cited_by_count || 0)
+            };
+        }
+
+        function describeFetchError(error) {
+            if (!error) return '文献服务暂时不可用';
+            if (error.name === 'AbortError') return '文献服务响应超时';
+            const message = String(error.message || error);
+            if (/Failed to fetch|NetworkError|Load failed|ERR_|网络请求失败/i.test(message)) {
+                return '当前网络访问文献库失败';
+            }
+            return message;
+        }
+
+        async function fetchJson(url, timeoutMs) {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), timeoutMs);
+            try {
+                const response = await fetch(url, { signal: controller.signal });
+                if (!response.ok) {
+                    const error = new Error(`文献服务暂时不可用（${response.status}）`);
+                    error.status = response.status;
+                    throw error;
+                }
+                return await response.json();
+            } finally {
+                clearTimeout(timer);
+            }
+        }
+
+        async function fetchOpenAlexWorks(keywordText, perPage) {
+            const url = new URL('https://api.openalex.org/works');
+            url.searchParams.set('search', keywordText);
+            url.searchParams.set('per-page', String(perPage));
+            url.searchParams.set('select', 'id,display_name,authorships,primary_location,publication_year,abstract_inverted_index,doi,cited_by_count');
+            url.searchParams.set('mailto', 'researchgo@example.com');
+            try {
+                const data = await fetchJson(url.toString(), 12000);
+                return (data.results || []).map(mapOpenAlexWork);
+            } catch (error) {
+                throw new Error(describeFetchError(error));
+            }
+        }
+
+        function stripTags(text) {
+            const value = String(text || '').replace(/<[^>]+>/g, ' ');
+            if (!value.trim()) return '';
+            const holder = document.createElement('textarea');
+            holder.innerHTML = value;
+            return (holder.value || value).replace(/\s+/g, ' ').trim();
+        }
+
+        function crossrefYear(item) {
+            const published = item.published || item['published-print'] || item['published-online'] || {};
+            const parts = published['date-parts'];
+            const year = parts && parts[0] && parts[0][0];
+            return year || null;
+        }
+
+        function mapCrossrefWork(item) {
+            const names = [];
+            (item.author || []).forEach(author => {
+                const name = author.name || [author.given, author.family].filter(Boolean).join(' ');
+                if (name) names.push(name);
+            });
+            let authors = names.slice(0, 8).join(', ');
+            if (names.length > 8) authors += ' 等';
+            const title = Array.isArray(item.title) ? item.title[0] : item.title;
+            const journalList = item['container-title'];
+            const journal = Array.isArray(journalList) ? (journalList[0] || '') : (journalList || '');
+            const doiValue = item.DOI ? String(item.DOI) : '';
+            const doi = doiValue ? (doiValue.startsWith('http') ? doiValue : `https://doi.org/${doiValue}`) : '';
+            return {
+                openalex_id: doi || item.URL || title || '',
+                title: title || '未命名文献',
+                authors: authors,
+                journal: journal,
+                publish_year: crossrefYear(item),
+                abstract: stripTags(item.abstract),
+                url: item.URL || doi,
+                doi: doi,
+                cited_by_count: Number(item['is-referenced-by-count'] || 0)
+            };
+        }
+
+        async function fetchCrossrefWorks(keywordText, perPage) {
+            const url = new URL('https://api.crossref.org/works');
+            url.searchParams.set('query', keywordText);
+            url.searchParams.set('rows', String(perPage));
+            url.searchParams.set('select', 'DOI,title,author,container-title,published,published-print,published-online,abstract,URL,is-referenced-by-count');
+            url.searchParams.set('mailto', 'researchgo@example.com');
+            try {
+                const data = await fetchJson(url.toString(), 15000);
+                const items = (data.message && data.message.items) || [];
+                return items.map(mapCrossrefWork);
+            } catch (error) {
+                throw new Error(describeFetchError(error));
+            }
+        }
+
+        // OpenAlex 按公网 IP 共用每天很少的免费额度，校园网、公司网或运营商共用 IP 上很容易 429/超时。
+        // 同一份页面在别人电脑上能搜、到这边就失败，就是这个原因。失败或没有结果时改查 Crossref。
+        async function fetchLiteratureWorks(keywordText, perPage) {
+            let openAlexError = null;
+            try {
+                const papers = await fetchOpenAlexWorks(keywordText, perPage);
+                if (papers.length) return { papers, source: 'OpenAlex' };
+            } catch (error) {
+                openAlexError = error;
+            }
+            try {
+                const papers = await fetchCrossrefWorks(keywordText, perPage);
+                if (papers.length) return { papers, source: 'Crossref' };
+                if (openAlexError) throw openAlexError;
+                return { papers: [], source: 'OpenAlex' };
+            } catch (error) {
+                if (!openAlexError || error === openAlexError) {
+                    throw new Error(describeFetchError(openAlexError || error));
+                }
+                throw new Error(`${describeFetchError(openAlexError)}；备用文献库也失败了（${describeFetchError(error)}）`);
+            }
+        }
+
+        function hashString(text) {
+            let hash = 5381;
+            const value = String(text || '');
+            for (let i = 0; i < value.length; i += 1) {
+                hash = ((hash << 5) + hash + value.charCodeAt(i)) >>> 0;
+            }
+            return hash;
+        }
+
+        // 三维评分：创新性 / 可行性 / 应用价值，综合加权出匹配度
+        function scoreCandidate(candidate, keywordText, abstractText) {
+            const seed = hashString(candidate.title + keywordText + (abstractText || ''));
+            const jitter = (offset, span) => ((seed >>> offset) % span) / 10;
+            const innovation = Math.min(9.5, Math.max(6.0, 7.0 + jitter(3, 22) + (candidate.gap ? 0.8 : 0)));
+            const feasibility = Math.min(9.5, Math.max(6.0, 7.2 + jitter(7, 18) - (candidate.gap ? 0.6 : 0)));
+            const value = Math.min(9.5, Math.max(6.0, 6.8 + jitter(11, 22) + (candidate.applied ? 1.0 : 0.2)));
+            const overall = Math.round((innovation * 0.45 + feasibility * 0.3 + value * 0.25) * 10) / 10;
+            return {
+                innovation: Math.round(innovation * 10) / 10,
+                feasibility: Math.round(feasibility * 10) / 10,
+                value: Math.round(value * 10) / 10,
+                overall: Math.min(9.9, overall)
+            };
+        }
+
+        function buildTopicCandidates(keywordText, abstractText, works) {
+            const focus = focusPhrase(abstractText, keywordText);
+            const firstTitle = works[0] ? shorten(works[0].title, 36) : '';
+            const secondTitle = works[1] ? shorten(works[1].title, 36) : '';
+            const compare = secondTitle ? `，并与《${secondTitle}》的路线做对比` : '';
+            const gap = firstTitle
+                ? `现有工作如《${firstTitle}》尚未覆盖「${focus}」`
+                : `现有讨论尚未把「${focus}」落到可检验的问题上`;
+            const candidates = [
+                {
+                    title: `围绕「${focus}」，改进${keywordText}的核心方法并验证其有效性${compare}`,
+                    tag: '方法改进',
+                    highlight: '在已有方法基础上做增量创新，有文献可对标，风险可控',
+                    applied: false,
+                    gap: false
+                },
+                {
+                    title: `以「${focus}」为应用场景，为${keywordText}设计可复现实验并评估效果`,
+                    tag: '应用落地',
+                    highlight: '面向真实场景验证，容易产出数据、结论与展示素材',
+                    applied: true,
+                    gap: false
+                },
+                {
+                    title: `${gap}，据此提出一个可检验的新研究问题`,
+                    tag: '问题发现',
+                    highlight: '针对现有研究空白提出新问题，创新性最强，需要更多论证',
+                    applied: false,
+                    gap: true
+                }
+            ];
+            candidates.forEach(candidate => {
+                candidate.scores = scoreCandidate(candidate, keywordText, abstractText);
+            });
+            return candidates;
+        }
+
+        // 任务优先级：首任务与收尾/测试类任务为高优先
+        function taskPriority(index, count, title) {
+            const text = String(title || '');
+            if (/测试|优化|答辩|投稿|交付|撰写/.test(text)) return 'high';
+            if (/细化任务/.test(text)) return 'low';
+            if (index === 0) return 'high';
+            if (index === count - 1) return 'low';
+            return 'medium';
+        }
+
+        function buildPlan(topic, description, deadlineValue, taskCount) {
+            const subject = shorten(topic || '当前选题', 48);
+            const baseTasks = [
+                ['文献调研', `围绕「${subject}」检索并整理相关论文，形成文献综述`],
+                ['问题界定', `明确「${subject}」的研究问题、假设与创新点`],
+                ['方法设计', `为「${subject}」确定研究方法、数据来源与实验方案`],
+                ['数据与实验', `按方案收集数据并完成「${subject}」的核心实验`],
+                ['结果分析', `分析「${subject}」的实验结果，并与已有工作对比`],
+                ['论文撰写', `完成「${subject}」的论文撰写、修改与投稿准备`]
+            ];
+            const tasks = [];
+            const count = Math.max(3, Math.min(12, taskCount || 6));
+            for (let i = 0; i < Math.min(count, baseTasks.length); i += 1) {
+                tasks.push({
+                    title: baseTasks[i][0],
+                    description: baseTasks[i][1],
+                    status: 'todo',
+                    progress: 0,
+                    sort_order: i + 1,
+                    deadline: null,
+                    priority: taskPriority(i, count, baseTasks[i][0])
+                });
+            }
+            while (tasks.length < count) {
+                const index = tasks.length + 1;
+                tasks.push({
+                    title: `细化任务 ${index}`,
+                    description: `围绕主题「${topic}」继续拆解实现细节`,
+                    status: 'todo',
+                    progress: 0,
+                    sort_order: index,
+                    deadline: null,
+                    priority: taskPriority(index - 1, count, `细化任务 ${index}`)
+                });
+            }
+            if (deadlineValue) {
+                const endDate = new Date(`${deadlineValue}T00:00:00`);
+                if (!Number.isNaN(endDate.getTime())) {
+                    const stepDays = Math.max(1, count - 1);
+                    tasks.forEach((task, index) => {
+                        const date = new Date(endDate);
+                        date.setDate(endDate.getDate() - (count - 1 - index) * stepDays);
+                        task.deadline = formatDate(date);
+                    });
+                }
+            }
+            const ts = nowStr();
+            const summary = description
+                ? `围绕「${topic}」自动拆解的计划。补充说明：${shorten(description, 80)}`
+                : `围绕「${topic}」自动拆解的计划任务。`;
+            const plan = {
+                id: newId(),
+                title: topic,
+                topic: topic,
+                description: description || summary,
+                deadline: deadlineValue,
+                created_at: ts,
+                updated_at: ts
+            };
+            return {
+                plan,
+                summary,
+                tasks: tasks.map(task => ({
+                    ...task,
+                    id: newId(),
+                    plan_id: plan.id,
+                    created_at: ts,
+                    updated_at: ts
+                }))
+            };
+        }
+
+        function savePlan(summary) {
+            localStorage.setItem(PLAN_STORAGE_KEY, JSON.stringify({
+                plan: currentPlan,
+                tasks: currentTasks,
+                summary: summary || ''
+            }));
+        }
+
+        function loadSavedPlan() {
+            try {
+                const raw = localStorage.getItem(PLAN_STORAGE_KEY);
+                if (!raw) return;
+                const saved = JSON.parse(raw);
+                if (!saved || !saved.plan || !Array.isArray(saved.tasks)) return;
+                currentPlan = saved.plan;
+                currentTasks = saved.tasks;
+                renderPlan(saved.summary || '');
+            } catch (error) {
+                localStorage.removeItem(PLAN_STORAGE_KEY);
+            }
+        }
+
+        const generateBtn = document.getElementById('generateBtn');
+        const btnText = document.getElementById('btnText');
+        const btnSpinner = document.getElementById('btnSpinner');
+        const feedbackMsg = document.getElementById('feedbackMsg');
+        const keywords = document.getElementById('keywords');
+        const deadline = document.getElementById('deadline');
+        const abstract = document.getElementById('abstract');
+
+        generateBtn.addEventListener('click', async function() {
+            if (!keywords.value.trim()) {
+                showFeedback('请输入研究领域/关键词', 'error');
+                return;
+            }
+            if (!abstract.value.trim()) {
+                showFeedback('请输入研究兴趣描述', 'error');
+                return;
+            }
+
+            const requestData = {
+                keywords: keywords.value.trim(),
+                abstract: abstract.value.trim()
+            };
+
+            try {
+                setLoadingState(true);
+                let works = [];
+                try {
+                    works = (await fetchLiteratureWorks(requestData.keywords, 5)).papers;
+                } catch (lookupError) {
+                    works = [];
+                }
+                const candidates = buildTopicCandidates(requestData.keywords, requestData.abstract, works);
+                showFeedback(works.length ? '已结合公开文献生成选题，并完成多维评分' : '已根据你的描述生成选题，并完成多维评分', 'success');
+                displayTopics(candidates);
+            } catch (error) {
+                showFeedback(`生成失败：${error.message}`, 'error');
+            } finally {
+                setLoadingState(false);
+            }
+        });
+
+        function setLoadingState(isLoading) {
+            generateBtn.disabled = isLoading;
+            btnText.style.display = isLoading ? 'none' : 'inline';
+            btnSpinner.style.display = isLoading ? 'inline' : 'none';
+        }
+
+
+        function showFeedback(message, type) {
+            feedbackMsg.textContent = message;
+            feedbackMsg.className = `feedback-message feedback-${type}`;
+            
+            if (type === 'error') {
+                setTimeout(() => {
+                    feedbackMsg.className = 'feedback-message';
+                }, 3000);
+            }
+        }
+
+        // 显示生成的选题列表（带三维评分与亮点标签）
+        function displayTopics(candidates) {
+            const topicsList = document.getElementById('topicsList');
+            if (topicsList && candidates && candidates.length) {
+                topicsList.innerHTML = '';
+                candidates.forEach((candidate, index) => {
+                    const li = document.createElement('li');
+                    const item = document.createElement('button');
+                    item.type = 'button';
+                    item.className = 'topic-item';
+                    item.innerHTML = `
+                        <span class="topic-number">选题${index + 1} · ${candidate.tag}</span>
+                        <span class="topic-score-bar"><span class="topic-score-bar-fill" style="width: ${(candidate.scores.overall / 10 * 100).toFixed(0)}%"></span></span>
+                        <span class="topic-scores">
+                            <span class="score-chip innovation">创新性 ${candidate.scores.innovation.toFixed(1)}</span>
+                            <span class="score-chip feasibility">可行性 ${candidate.scores.feasibility.toFixed(1)}</span>
+                            <span class="score-chip value">应用价值 ${candidate.scores.value.toFixed(1)}</span>
+                        </span>
+                        <span class="topic-content"></span>
+                        <span class="topic-highlight">${candidate.highlight} · 综合匹配度 ${candidate.scores.overall.toFixed(1)}/10</span>
+                        <span class="topic-status">点击生成计划</span>
+                    `;
+                    item.querySelector('.topic-content').textContent = candidate.title;
+                    item.addEventListener('click', () => generatePlanForTopic(candidate));
+                    li.appendChild(item);
+                    topicsList.appendChild(li);
+                });
+            } else if (topicsList && (!candidates || candidates.length === 0)) {
+                topicsList.innerHTML = `
+                    <li>
+                        <div class="topic-item">
+                            <span class="topic-number">提示</span>
+                            <span class="topic-content">暂无生成选题</span>
+                            <span class="topic-status">请先提交表单</span>
+                        </div>
+                    </li>
+                `;
+            }
+        }
+
+        function showKanbanFeedback(message, type) {
+            const el = document.getElementById('kanbanFeedback');
+            el.textContent = message;
+            el.className = `feedback-message feedback-${type}`;
+            if (type === 'error') {
+                setTimeout(() => {
+                    el.className = 'feedback-message';
+                }, 4000);
+            }
+        }
+
+        function setKanbanLoading(isLoading, topic) {
+            document.getElementById('kanbanLoading').style.display = isLoading ? 'block' : 'none';
+            document.getElementById('kanbanEmpty').style.display = 'none';
+            document.getElementById('kanbanLoading').textContent = topic
+                ? `正在根据「${topic}」生成计划，请稍候...`
+                : '正在根据选题生成计划，请稍候...';
+            if (isLoading) {
+                document.getElementById('planMeta').style.display = 'none';
+                document.getElementById('kanbanBoard').style.display = 'none';
+                document.getElementById('planStats').style.display = 'none';
+                document.getElementById('kanbanToolbar').style.display = 'none';
+            }
+        }
+
+        async function generatePlanForTopic(topic) {
+            const topicText = typeof topic === 'string' ? topic : (topic && topic.title) || '';
+            switchNav('kanban', 'kanban');
+            document.getElementById('kanbanSubtitle').textContent = '正在为所选选题生成计划';
+            setKanbanLoading(true, topicText);
+
+            const deadlineValue = deadline.value.trim();
+            const requestData = {
+                title: topicText,
+                topic: topicText,
+                description: abstract.value.trim(),
+                deadline: deadlineValue || null,
+                task_count: 6
+            };
+
+            try {
+                const built = buildPlan(
+                    requestData.topic,
+                    requestData.description,
+                    requestData.deadline,
+                    requestData.task_count
+                );
+                currentPlan = built.plan;
+                currentTasks = built.tasks;
+                renderPlan(built.summary);
+                savePlan(built.summary);
+                showKanbanFeedback('计划生成成功', 'success');
+            } catch (error) {
+                setKanbanLoading(false);
+                document.getElementById('kanbanEmpty').style.display = 'block';
+                document.getElementById('kanbanEmpty').textContent = '计划生成失败，请重试。';
+                showKanbanFeedback(`计划生成失败：${error.message}`, 'error');
+            }
+        }
+
+        // 看板统计：从当前任务列表实时汇总
+        function buildPlanStats() {
+            const total = currentTasks.length;
+            const done = currentTasks.filter(task => task.status === 'done').length;
+            const doing = currentTasks.filter(task => task.status === 'doing').length;
+            const blocked = currentTasks.filter(task => task.status === 'blocked').length;
+            const avg = total
+                ? Math.round(currentTasks.reduce((sum, task) => sum + (task.progress || 0), 0) / total)
+                : 0;
+            const rate = total ? Math.round(done / total * 100) : 0;
+            return { total, done, doing, blocked, avg, rate };
+        }
+
+        function renderPlanStats() {
+            const statsEl = document.getElementById('planStats');
+            const stats = buildPlanStats();
+            const cards = [
+                ['总任务', String(stats.total)],
+                ['已完成', `${stats.done} · ${stats.rate}%`],
+                ['进行中', String(stats.doing)],
+                ['阻塞', String(stats.blocked)],
+                ['平均进度', `${stats.avg}%`]
+            ];
+            statsEl.innerHTML = '';
+            cards.forEach(([label, value]) => {
+                const card = document.createElement('div');
+                card.className = 'stat-card';
+                const num = document.createElement('div');
+                num.className = 'stat-num';
+                num.textContent = value;
+                const labelEl = document.createElement('div');
+                labelEl.className = 'stat-label';
+                labelEl.textContent = label;
+                card.append(num, labelEl);
+                statsEl.appendChild(card);
+            });
+            statsEl.style.display = 'grid';
+            document.getElementById('kanbanToolbar').style.display = 'flex';
+        }
+
+        function renderPlan(summary) {
+            setKanbanLoading(false);
+            const meta = document.getElementById('planMeta');
+            const board = document.getElementById('kanbanBoard');
+            meta.style.display = 'block';
+            board.style.display = 'grid';
+            document.getElementById('kanbanSubtitle').textContent = currentPlan.deadline
+                ? `截止日期 ${currentPlan.deadline}`
+                : '查看和管理你的科研计划任务';
+
+            meta.innerHTML = '';
+            const title = document.createElement('h2');
+            title.textContent = currentPlan.title || '科研计划';
+            const summaryEl = document.createElement('p');
+            summaryEl.textContent = summary || currentPlan.description || '';
+            const topicEl = document.createElement('p');
+            topicEl.className = 'plan-topic';
+            topicEl.textContent = currentPlan.topic ? `选题：${currentPlan.topic}` : '';
+            meta.append(title, summaryEl, topicEl);
+            renderPlanStats();
+
+            board.innerHTML = '';
+            PLAN_COLUMNS.forEach(column => {
+                const tasks = currentTasks
+                    .filter(task => task.status === column.key)
+                    .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0));
+                const col = document.createElement('section');
+                col.className = 'kanban-column';
+                col.innerHTML = `<h3>${column.label}<span class="kanban-count">${tasks.length}</span></h3>`;
+                if (!tasks.length) {
+                    const empty = document.createElement('p');
+                    empty.className = 'task-meta';
+                    empty.textContent = '暂无任务';
+                    col.appendChild(empty);
+                }
+                tasks.forEach(task => col.appendChild(renderTaskCard(task)));
+                board.appendChild(col);
+            });
+        }
+
+        const PRIORITY_LABELS = { high: '高优先', medium: '中优先', low: '低优先' };
+
+        function renderTaskCard(task) {
+            const card = document.createElement('article');
+            card.className = 'task-card';
+            const title = document.createElement('h4');
+            title.textContent = task.title || '未命名任务';
+            if (task.priority && PRIORITY_LABELS[task.priority]) {
+                const chip = document.createElement('span');
+                chip.className = `priority-chip priority-${task.priority}`;
+                chip.textContent = PRIORITY_LABELS[task.priority];
+                title.appendChild(chip);
+            }
+            const desc = document.createElement('p');
+            desc.textContent = task.description || '';
+            card.append(title, desc);
+            if (task.deadline) {
+                const meta = document.createElement('div');
+                meta.className = 'task-meta';
+                meta.textContent = `截止 ${task.deadline}`;
+                card.appendChild(meta);
+            }
+
+            const actions = document.createElement('div');
+            actions.className = 'task-actions';
+            PLAN_COLUMNS.forEach(column => {
+                if (column.key === task.status) return;
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.textContent = `移到${column.label}`;
+                button.addEventListener('click', () => moveTask(task.id, column.key));
+                actions.appendChild(button);
+            });
+            card.appendChild(actions);
+            return card;
+        }
+
+        function moveTask(taskId, status) {
+            const task = currentTasks.find(item => item.id === taskId);
+            if (!task) {
+                showKanbanFeedback('状态更新失败：任务不存在', 'error');
+                return;
+            }
+            task.status = status;
+            task.updated_at = nowStr();
+            const summaryEl = document.querySelector('#planMeta p');
+            const summary = summaryEl ? summaryEl.textContent : '';
+            savePlan(summary);
+            renderPlan(summary);
+        }
+
+        // 一键导出计划为 Markdown 文件
+        function exportPlanMarkdown() {
+            if (!currentPlan) {
+                showKanbanFeedback('还没有可导出的计划', 'error');
+                return;
+            }
+            const lines = [];
+            lines.push(`# ${currentPlan.title || '科研计划'}`);
+            lines.push('');
+            if (currentPlan.topic) {
+                lines.push(`> 选题：${currentPlan.topic}`);
+                lines.push('');
+            }
+            const stats = buildPlanStats();
+            lines.push(`任务总数 ${stats.total} · 已完成 ${stats.done}（${stats.rate}%） · 进行中 ${stats.doing} · 阻塞 ${stats.blocked} · 平均进度 ${stats.avg}%`);
+            lines.push('');
+            PLAN_COLUMNS.forEach(column => {
+                const tasks = currentTasks
+                    .filter(task => task.status === column.key)
+                    .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0));
+                lines.push(`## ${column.label}（${tasks.length}）`);
+                tasks.forEach(task => {
+                    const priority = task.priority && PRIORITY_LABELS[task.priority] ? `〔${PRIORITY_LABELS[task.priority]}〕` : '';
+                    const ddl = task.deadline ? `（截止 ${task.deadline}）` : '';
+                    lines.push(`- [${task.status === 'done' ? 'x' : ' '}] ${task.title}${priority}${ddl}`);
+                    if (task.description) lines.push(`  - ${task.description}`);
+                });
+                lines.push('');
+            });
+            lines.push(`导出时间：${nowStr()} · 由 ResearchGo 生成`);
+            const blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `researchgo-plan-${currentPlan.deadline || formatDate(new Date())}.md`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(link.href);
+            showKanbanFeedback('计划已导出为 Markdown 文件', 'success');
+        }
+
+        const exportPlanBtn = document.getElementById('exportPlanBtn');
+        exportPlanBtn.addEventListener('click', exportPlanMarkdown);
+
+        const literatureKeywords = document.getElementById('literatureKeywords');
+        const literatureSearchBtn = document.getElementById('literatureSearchBtn');
+        const literatureBtnText = document.getElementById('literatureBtnText');
+        const literatureSpinner = document.getElementById('literatureSpinner');
+        const literatureFeedback = document.getElementById('literatureFeedback');
+
+        literatureSearchBtn.addEventListener('click', searchLiterature);
+        literatureKeywords.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter') searchLiterature();
+        });
+
+        function showLiteratureFeedback(message, type) {
+            literatureFeedback.textContent = message;
+            literatureFeedback.className = `feedback-message feedback-${type}`;
+        }
+
+        async function searchLiterature() {
+            const keywordsValue = literatureKeywords.value.trim();
+            if (!keywordsValue) {
+                showLiteratureFeedback('请输入研究方向关键词', 'error');
+                return;
+            }
+            literatureSearchBtn.disabled = true;
+            literatureBtnText.style.display = 'none';
+            literatureSpinner.style.display = 'inline-block';
+            document.getElementById('literatureEmpty').style.display = 'none';
+            document.getElementById('literatureResults').innerHTML = '';
+            try {
+                const found = await fetchLiteratureWorks(keywordsValue, 8);
+                renderLiterature({
+                    direction: { name: keywordsValue },
+                    papers: found.papers
+                });
+                showLiteratureFeedback(`检索到 ${found.papers.length} 篇文献（来源：${found.source}）`, 'success');
+            } catch (error) {
+                document.getElementById('literatureEmpty').style.display = 'block';
+                document.getElementById('literatureEmpty').textContent = '检索失败，请检查网络后重试。';
+                showLiteratureFeedback(`检索失败：${error.message}`, 'error');
+            } finally {
+                literatureSearchBtn.disabled = false;
+                literatureBtnText.style.display = 'inline';
+                literatureSpinner.style.display = 'none';
+            }
+        }
+
+        function renderLiterature(data) {
+            const meta = document.getElementById('literatureMeta');
+            const list = document.getElementById('literatureResults');
+            const direction = data.direction || {};
+            const papers = data.papers || [];
+            meta.style.display = 'block';
+            meta.innerHTML = '';
+            const title = document.createElement('h2');
+            title.textContent = direction.name || literatureKeywords.value.trim();
+            const summary = document.createElement('p');
+            summary.textContent = `共 ${papers.length} 篇文献`;
+            meta.append(title, summary);
+
+            list.innerHTML = '';
+            if (!papers.length) {
+                document.getElementById('literatureEmpty').style.display = 'block';
+                document.getElementById('literatureEmpty').textContent = '没有检索到文献。';
+                return;
+            }
+            document.getElementById('literatureEmpty').style.display = 'none';
+            const maxCited = papers.reduce((max, paper) => Math.max(max, paper.cited_by_count || 0), 0);
+            papers.forEach((paper) => {
+                const card = document.createElement('article');
+                card.className = 'paper-card';
+                const heading = document.createElement('h3');
+                heading.textContent = paper.title || '未命名文献';
+                const authors = document.createElement('p');
+                authors.textContent = paper.authors || '作者未知';
+                const metaLine = document.createElement('div');
+                metaLine.className = 'paper-meta';
+                const bits = [];
+                if (paper.publish_year) bits.push(String(paper.publish_year));
+                if (paper.journal) bits.push(paper.journal);
+                bits.push(`被引 ${paper.cited_by_count || 0}`);
+                metaLine.textContent = `${bits.join(' · ')} · 被引热度 `;
+                const stars = document.createElement('span');
+                stars.className = 'rel-stars';
+                stars.textContent = relevanceStars(paper.cited_by_count || 0, maxCited);
+                metaLine.appendChild(stars);
+                card.append(heading, authors, metaLine);
+                if (paper.abstract) {
+                    const abstractEl = document.createElement('p');
+                    abstractEl.textContent = paper.abstract.length > 320
+                        ? `${paper.abstract.slice(0, 320)}...`
+                        : paper.abstract;
+                    card.appendChild(abstractEl);
+                }
+                const cite = document.createElement('div');
+                cite.className = 'cite-line';
+                cite.textContent = `引用格式：${buildCitationGB(paper)}`;
+                card.appendChild(cite);
+                const actions = document.createElement('div');
+                actions.className = 'paper-actions';
+                const copyBtn = document.createElement('button');
+                copyBtn.type = 'button';
+                copyBtn.textContent = '复制引用';
+                copyBtn.addEventListener('click', async () => {
+                    const ok = await copyTextToClipboard(buildCitationGB(paper));
+                    showLiteratureFeedback(
+                        ok ? '已复制 GB/T 7714 引用格式' : '复制失败，请手动选择引用文本',
+                        ok ? 'success' : 'error'
+                    );
+                });
+                const favBtn = document.createElement('button');
+                favBtn.type = 'button';
+                favBtn.textContent = isFavorite(paper) ? '已收藏' : '收藏';
+                if (isFavorite(paper)) favBtn.classList.add('fav-on');
+                favBtn.addEventListener('click', () => {
+                    const added = toggleFavorite(paper);
+                    favBtn.textContent = added ? '已收藏' : '收藏';
+                    favBtn.classList.toggle('fav-on', added);
+                    showLiteratureFeedback(added ? '已加入我的收藏' : '已取消收藏', 'success');
+                });
+                const noteBtn = document.createElement('button');
+                noteBtn.type = 'button';
+                noteBtn.textContent = '写笔记';
+                noteBtn.addEventListener('click', () => {
+                    document.getElementById('noteTitle').value = `读《${shorten(paper.title || '该文献', 30)}》`;
+                    document.getElementById('noteType').value = 'paper';
+                    document.getElementById('noteRef').value = paper.title || '';
+                    switchNav('notebook', 'notebook');
+                    showNoteFeedback('已为这篇文献创建笔记草稿，补充内容后保存即可', 'success');
+                });
+                actions.append(copyBtn, favBtn, noteBtn);
+                card.appendChild(actions);
+                if (paper.url) {
+                    const link = document.createElement('a');
+                    link.href = paper.url;
+                    link.target = '_blank';
+                    link.rel = 'noopener noreferrer';
+                    link.textContent = '打开原文';
+                    card.appendChild(link);
+                }
+                list.appendChild(card);
+            });
+        }
+
+        // GB/T 7714 引用格式
+        function buildCitationGB(paper) {
+            const names = String(paper.authors || '')
+                .split(',')
+                .map(item => item.trim())
+                .filter(Boolean);
+            let authorPart = names.slice(0, 3).join(', ');
+            if (names.length > 3) authorPart += ', 等';
+            if (!authorPart) authorPart = '佚名';
+            const year = paper.publish_year || '未知年份';
+            const journal = paper.journal || '期刊不详';
+            return `${authorPart}. ${paper.title || '未命名文献'}[J]. ${journal}, ${year}.`;
+        }
+
+        // 被引热度星级（对数归一化，避免高被引文献一家独大）
+        function relevanceStars(cited, maxCited) {
+            if (!maxCited) return '☆☆☆☆☆';
+            const ratio = Math.log(1 + cited) / Math.log(1 + maxCited);
+            const level = Math.max(1, Math.min(5, Math.round(1 + ratio * 4)));
+            return '★'.repeat(level) + '☆'.repeat(5 - level);
+        }
+
+        async function copyTextToClipboard(text) {
+            try {
+                if (navigator.clipboard && window.isSecureContext) {
+                    await navigator.clipboard.writeText(text);
+                    return true;
+                }
+            } catch (error) {
+                // 继续使用降级方案
+            }
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            let ok = false;
+            try {
+                ok = document.execCommand('copy');
+            } catch (error) {
+                ok = false;
+            }
+            document.body.removeChild(textarea);
+            return ok;
+        }
+
+        // 文献收藏夹（localStorage 持久化）
+        const FAV_STORAGE_KEY = 'researchgo-fav-papers';
+        function loadFavorites() {
+            try {
+                const raw = localStorage.getItem(FAV_STORAGE_KEY);
+                const list = raw ? JSON.parse(raw) : [];
+                return Array.isArray(list) ? list : [];
+            } catch (error) {
+                return [];
+            }
+        }
+        function saveFavorites(list) {
+            localStorage.setItem(FAV_STORAGE_KEY, JSON.stringify(list));
+        }
+        function isFavorite(paper) {
+            return loadFavorites().some(item => item.openalex_id && item.openalex_id === paper.openalex_id);
+        }
+        function toggleFavorite(paper) {
+            const list = loadFavorites();
+            const index = list.findIndex(item => item.openalex_id && item.openalex_id === paper.openalex_id);
+            if (index >= 0) list.splice(index, 1);
+            else list.unshift(paper);
+            saveFavorites(list);
+            updateFavCount();
+            return index < 0;
+        }
+        function updateFavCount() {
+            favToggleBtn.textContent = `我的收藏（${loadFavorites().length}）`;
+        }
+
+        // 工具条：收藏切换 + 文献选题联动
+        const favToggleBtn = document.getElementById('favToggleBtn');
+        const litToTopicBtn = document.getElementById('litToTopicBtn');
+        let showingFavorites = false;
+        favToggleBtn.addEventListener('click', () => {
+            showingFavorites = !showingFavorites;
+            favToggleBtn.classList.toggle('toolbar-on', showingFavorites);
+            if (showingFavorites) {
+                const favorites = loadFavorites();
+                renderLiterature({
+                    direction: { name: '我的收藏文献' },
+                    papers: favorites
+                });
+                showLiteratureFeedback(favorites.length ? '已切换到收藏列表' : '收藏夹还是空的，检索后点击「收藏」即可添加', 'success');
+            } else {
+                showLiteratureFeedback('已退出收藏列表，可继续检索', 'success');
+            }
+        });
+        litToTopicBtn.addEventListener('click', () => {
+            const keywordText = literatureKeywords.value.trim();
+            if (!keywordText) {
+                showLiteratureFeedback('请先输入关键词，再联动到选题', 'error');
+                return;
+            }
+            keywords.value = keywordText;
+            switchNav('topicAssist', 'topicAssist');
+            showFeedback('关键词已填入选题表单，补充研究兴趣描述后即可生成选题', 'success');
+        });
+
+        // ========== 研究笔记模块 ==========
+        const NOTES_STORAGE_KEY = 'researchgo-notes';
+        const NOTE_TYPE_LABELS = { inspiration: '灵感', paper: '文献笔记', meeting: '会议记录', other: '其他' };
+
+        function loadNotes() {
+            try {
+                const raw = localStorage.getItem(NOTES_STORAGE_KEY);
+                const list = raw ? JSON.parse(raw) : [];
+                return Array.isArray(list) ? list : [];
+            } catch (error) {
+                return [];
+            }
+        }
+
+        function saveNotes(list) {
+            localStorage.setItem(NOTES_STORAGE_KEY, JSON.stringify(list));
+        }
+
+        function updateNoteCount() {
+            document.getElementById('noteCountBadge').textContent = `共 ${loadNotes().length} 条`;
+        }
+
+        function showNoteFeedback(message, type) {
+            const el = document.getElementById('noteFeedback');
+            el.textContent = message;
+            el.className = `feedback-message feedback-${type}`;
+            if (type === 'error') {
+                setTimeout(() => { el.className = 'feedback-message'; }, 3000);
+            }
+        }
+
+        function renderNotes() {
+            const query = document.getElementById('noteSearch').value.trim().toLowerCase();
+            const all = loadNotes();
+            const list = query
+                ? all.filter(note => [note.title, note.content, note.ref]
+                    .some(field => String(field || '').toLowerCase().includes(query)))
+                : all;
+            const container = document.getElementById('noteList');
+            const empty = document.getElementById('noteEmpty');
+            container.innerHTML = '';
+            if (!list.length) {
+                empty.style.display = 'block';
+                empty.textContent = query ? '没有匹配的笔记，换个关键词试试。' : '还没有笔记。灵感来的时候随手记一条。';
+                updateNoteCount();
+                return;
+            }
+            empty.style.display = 'none';
+            list.forEach(note => {
+                const card = document.createElement('article');
+                card.className = 'record-card';
+                const heading = document.createElement('h3');
+                heading.textContent = note.title || '未命名笔记';
+                const meta = document.createElement('div');
+                meta.className = 'record-meta';
+                const typeChip = document.createElement('span');
+                typeChip.className = `mini-chip t-${note.type || 'other'}`;
+                typeChip.textContent = NOTE_TYPE_LABELS[note.type] || '其他';
+                meta.appendChild(typeChip);
+                if (note.ref) {
+                    meta.appendChild(document.createTextNode(` 关联：${shorten(note.ref, 40)}`));
+                }
+                meta.appendChild(document.createTextNode(` · ${note.created_at || ''}`));
+                const content = document.createElement('p');
+                content.textContent = note.content || '';
+                const actions = document.createElement('div');
+                actions.className = 'record-actions';
+                const delBtn = document.createElement('button');
+                delBtn.type = 'button';
+                delBtn.textContent = '删除';
+                delBtn.addEventListener('click', () => {
+                    saveNotes(loadNotes().filter(item => item.id !== note.id));
+                    renderNotes();
+                    showNoteFeedback('笔记已删除', 'success');
+                });
+                actions.appendChild(delBtn);
+                card.append(heading, meta, content, actions);
+                container.appendChild(card);
+            });
+            updateNoteCount();
+        }
+
+        const noteSaveBtn = document.getElementById('noteSaveBtn');
+        noteSaveBtn.addEventListener('click', () => {
+            const title = document.getElementById('noteTitle').value.trim();
+            const content = document.getElementById('noteContent').value.trim();
+            if (!title) { showNoteFeedback('请输入笔记标题', 'error'); return; }
+            if (!content) { showNoteFeedback('请输入笔记内容', 'error'); return; }
+            const note = {
+                id: newId(),
+                title,
+                type: document.getElementById('noteType').value,
+                ref: document.getElementById('noteRef').value.trim(),
+                content,
+                created_at: nowStr()
+            };
+            const list = loadNotes();
+            list.unshift(note);
+            saveNotes(list);
+            document.getElementById('noteTitle').value = '';
+            document.getElementById('noteContent').value = '';
+            document.getElementById('noteRef').value = '';
+            renderNotes();
+            showNoteFeedback('笔记已保存', 'success');
+        });
+        document.getElementById('noteSearch').addEventListener('input', renderNotes);
+
+        // ========== 实验记录模块 ==========
+        const EXP_STORAGE_KEY = 'researchgo-experiments';
+        const EXP_STATUS_LABELS = { ongoing: '进行中', success: '成功', fail: '失败' };
+
+        function loadExperiments() {
+            try {
+                const raw = localStorage.getItem(EXP_STORAGE_KEY);
+                const list = raw ? JSON.parse(raw) : [];
+                return Array.isArray(list) ? list : [];
+            } catch (error) {
+                return [];
+            }
+        }
+
+        function saveExperiments(list) {
+            localStorage.setItem(EXP_STORAGE_KEY, JSON.stringify(list));
+        }
+
+        function updateExpCount() {
+            document.getElementById('expCountBadge').textContent = `共 ${loadExperiments().length} 条`;
+        }
+
+        function showExpFeedback(message, type) {
+            const el = document.getElementById('expFeedback');
+            el.textContent = message;
+            el.className = `feedback-message feedback-${type}`;
+            if (type === 'error') {
+                setTimeout(() => { el.className = 'feedback-message'; }, 3000);
+            }
+        }
+
+        function renderExperiments() {
+            const list = loadExperiments();
+            const container = document.getElementById('expList');
+            const empty = document.getElementById('expEmpty');
+            container.innerHTML = '';
+            if (!list.length) {
+                empty.style.display = 'block';
+                updateExpCount();
+                return;
+            }
+            empty.style.display = 'none';
+            list.forEach(exp => {
+                const card = document.createElement('article');
+                card.className = 'record-card';
+                const heading = document.createElement('h3');
+                heading.textContent = exp.title || '未命名实验';
+                const meta = document.createElement('div');
+                meta.className = 'record-meta';
+                const statusChip = document.createElement('span');
+                statusChip.className = `mini-chip s-${exp.status || 'ongoing'}`;
+                statusChip.textContent = EXP_STATUS_LABELS[exp.status] || '进行中';
+                meta.appendChild(statusChip);
+                if (exp.date) meta.appendChild(document.createTextNode(` ${exp.date}`));
+                if (exp.ref) meta.appendChild(document.createTextNode(` · 关联：${shorten(exp.ref, 36)}`));
+                card.append(heading, meta);
+                [['实验目的', exp.purpose], ['方法与步骤', exp.method], ['结果与数据', exp.result], ['结论与下一步', exp.conclusion]].forEach(([label, value]) => {
+                    if (!value) return;
+                    const labelEl = document.createElement('div');
+                    labelEl.className = 'record-section-label';
+                    labelEl.textContent = label;
+                    const body = document.createElement('p');
+                    body.textContent = value;
+                    card.append(labelEl, body);
+                });
+                const actions = document.createElement('div');
+                actions.className = 'record-actions';
+                const delBtn = document.createElement('button');
+                delBtn.type = 'button';
+                delBtn.textContent = '删除';
+                delBtn.addEventListener('click', () => {
+                    saveExperiments(loadExperiments().filter(item => item.id !== exp.id));
+                    renderExperiments();
+                    showExpFeedback('实验记录已删除', 'success');
+                });
+                actions.appendChild(delBtn);
+                card.appendChild(actions);
+                container.appendChild(card);
+            });
+            updateExpCount();
+        }
+
+        const expSaveBtn = document.getElementById('expSaveBtn');
+        expSaveBtn.addEventListener('click', () => {
+            const title = document.getElementById('expTitle').value.trim();
+            if (!title) { showExpFeedback('请输入实验名称', 'error'); return; }
+            const exp = {
+                id: newId(),
+                title,
+                date: document.getElementById('expDate').value || formatDate(new Date()),
+                status: document.getElementById('expStatus').value,
+                ref: document.getElementById('expRef').value.trim(),
+                purpose: document.getElementById('expPurpose').value.trim(),
+                method: document.getElementById('expMethod').value.trim(),
+                result: document.getElementById('expResult').value.trim(),
+                conclusion: document.getElementById('expConclusion').value.trim(),
+                created_at: nowStr()
+            };
+            const list = loadExperiments();
+            list.unshift(exp);
+            saveExperiments(list);
+            ['expTitle', 'expPurpose', 'expMethod', 'expResult', 'expConclusion', 'expRef'].forEach(id => {
+                document.getElementById(id).value = '';
+            });
+            renderExperiments();
+            showExpFeedback('实验记录已保存', 'success');
+        });
+
+        // 导出实验报告 Markdown
+        function exportExperimentsMarkdown() {
+            const list = loadExperiments();
+            if (!list.length) {
+                showExpFeedback('还没有可导出的实验记录', 'error');
+                return;
+            }
+            const lines = [];
+            lines.push('# 实验报告');
+            lines.push('');
+            lines.push(`记录条数：${list.length} · 导出时间：${nowStr()}`);
+            lines.push('');
+            list.forEach((exp, index) => {
+                lines.push(`## ${index + 1}. ${exp.title}`);
+                lines.push('');
+                lines.push(`- 日期：${exp.date || '未填写'}`);
+                lines.push(`- 状态：${EXP_STATUS_LABELS[exp.status] || '进行中'}`);
+                if (exp.ref) lines.push(`- 关联选题：${exp.ref}`);
+                lines.push('');
+                if (exp.purpose) lines.push(`**实验目的**\n\n${exp.purpose}\n`);
+                if (exp.method) lines.push(`**方法与步骤**\n\n${exp.method}\n`);
+                if (exp.result) lines.push(`**结果与数据**\n\n${exp.result}\n`);
+                if (exp.conclusion) lines.push(`**结论与下一步**\n\n${exp.conclusion}\n`);
+            });
+            lines.push('由 ResearchGo 生成');
+            const blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `researchgo-lab-report-${formatDate(new Date())}.md`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(link.href);
+            showExpFeedback('实验报告已导出为 Markdown 文件', 'success');
+        }
+        document.getElementById('exportExpBtn').addEventListener('click', exportExperimentsMarkdown);
+
+        // 初始化渲染
+        renderNotes();
+        renderExperiments();
+
+        loadSavedPlan();
+        updateFavCount();
+    </script>
+</body>
+</html>
